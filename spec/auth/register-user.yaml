@@ -1,0 +1,76 @@
+openapi: 3.1.0
+
+info:
+  title: Auth – Register User
+  version: 1.0.0
+  description: >
+    Registers a new user in memory.
+    The password is securely stored as a hash generated from (salt + password).
+
+paths:
+  /auth/register:
+    post:
+      operationId: registerUser
+      summary: Register a new user
+      tags: [Auth]
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterUserRequest"
+            examples:
+              valid:
+                value:
+                  email: user@example.com
+                  password: strongPassword123
+
+      responses:
+        "201":
+          description: User registered successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserRegisteredResponse"
+
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+        "409":
+          description: User already exists in memory
+
+components:
+  schemas:
+    RegisterUserRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+          description: Plain password (never stored directly)
+
+    UserRegisteredResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string

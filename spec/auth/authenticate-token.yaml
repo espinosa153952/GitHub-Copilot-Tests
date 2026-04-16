@@ -1,0 +1,57 @@
+openapi: 3.1.0
+
+info:
+  title: Auth – Authenticate Token
+  version: 1.0.0
+  description: >
+    Validates a user token stored in memory.
+    Used to authorize access to protected use cases.
+
+paths:
+  /auth/me:
+    get:
+      operationId: authenticateToken
+      summary: Authenticate token and retrieve user context
+      tags: [Auth]
+
+      security:
+        - BearerAuth: []
+
+      responses:
+        "200":
+          description: Token is valid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthenticatedUser"
+
+        "401":
+          description: Invalid or expired token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+
+  schemas:
+    AuthenticatedUser:
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
